@@ -37,6 +37,13 @@ no('FK sem ON DELETE RESTRICT explícito', fk2.solution.replace(' ON DELETE REST
 no('FK sem ON UPDATE CASCADE', fk2.solution.replace(' ON UPDATE CASCADE', ''), fk2, 'ON UPDATE CASCADE');
 no('FK sem ações', fk2.solution.replace(' ON UPDATE CASCADE ON DELETE RESTRICT', ''), fk2, 'ON (UPDATE|DELETE)');
 no('FK na coluna (ALTER ADD COLUMN)', 'CREATE TABLE x (id INT PRIMARY KEY); ALTER TABLE x ADD COLUMN id_c INT REFERENCES clientes(id_cliente)', fk2, 'declaração da coluna');
+const chg = { setup: 'CREATE TABLE fornecedores (id_fornecedor INT AUTO_INCREMENT PRIMARY KEY, nome VARCHAR(80) NOT NULL, tel VARCHAR(15));',
+  solution: 'ALTER TABLE fornecedores CHANGE tel telemovel CHAR(9) NOT NULL;', need: [['\\bchange\\b', 'O exercício pede o CHANGE']] };
+ok('CHANGE', chg.solution, chg);
+ok('CHANGE COLUMN', 'ALTER TABLE fornecedores CHANGE COLUMN tel telemovel CHAR(9) NOT NULL', chg);
+no('CHANGE sem NOT NULL', 'ALTER TABLE fornecedores CHANGE tel telemovel CHAR(9)', chg, 'NOT NULL');
+no('RENAME + MODIFY quando o exercício pede CHANGE', 'ALTER TABLE fornecedores RENAME COLUMN tel TO telemovel; ALTER TABLE fornecedores MODIFY telemovel CHAR(9) NOT NULL;', chg, 'pede o CHANGE');
+no('CHANGE só em comentário não conta', '-- CHANGE\nALTER TABLE fornecedores RENAME COLUMN tel TO telemovel; ALTER TABLE fornecedores MODIFY telemovel CHAR(9) NOT NULL;', chg, 'pede o CHANGE');
 no('ON DELETE errado', fk.solution.replace('SET NULL', 'CASCADE'), fk, 'ON DELETE SET NULL.*CASCADE');
 no('sem ON DELETE', fk.solution.replace(' ON DELETE SET NULL', ''), fk, 'ON DELETE SET NULL');
 no('SET NULL em coluna NOT NULL', fk.solution.replace('id_departamento INT,', 'id_departamento INT NOT NULL,'), fk, 'aceitar NULL');
