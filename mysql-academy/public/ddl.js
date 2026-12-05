@@ -420,6 +420,9 @@
     const expected = apply(ex.solution, base);
     const actual = apply(input, base);
     const msgs = compare(expected, actual, !!ex.loose);
+    // need: comandos que o exercício obriga a usar (ex.: CHANGE), testados no texto sem comentários
+    const code = String(input).replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [re, m] of ex.need || []) if (!new RegExp(re, 'i').test(code)) msgs.push(m);
     const touched = Object.keys(actual).filter((t) => JSON.stringify(actual[t]) !== JSON.stringify(base[t]));
     return { ok: !msgs.length, msgs, db: actual, touched: touched.length ? touched : Object.keys(actual) };
   }
